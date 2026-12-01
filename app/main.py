@@ -21,6 +21,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException
 
 from . import db
+from .cue_router import router as cue_router
 from .codes import build_codebook, verify_codebook
 from .schemas import (
     CreateSessionRequest,
@@ -62,11 +63,17 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="试灯 API",
-    version="1.0.0",
-    description="分轮试灯，在至多一轮误记下查明每盏灯所接通道（一一对应）。",
+    title="试灯 + 提示单 API",
+    version="1.1.0",
+    description=(
+        "分轮试灯，在至多一轮误记下查明每盏灯所接通道（一一对应）；"
+        "接线唯一的任务可开通提示单：稀疏录入最多 5000 条提示、跳查全场通道亮度、"
+        "舞监按整套亮度锁定/解锁（锁定只固定本条出光，改单与跳查无需逐条回放）。"
+    ),
     lifespan=lifespan,
 )
+
+app.include_router(cue_router)
 
 
 # --------------------------------------------------------------------------- #
